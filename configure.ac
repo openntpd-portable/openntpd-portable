@@ -163,6 +163,13 @@ AC_ARG_WITH([cacert],
 		[AC_DEFINE_UNQUOTED(CONSTRAINT_CA, "$withval", [CA certificate path])])]
 )
 
+AC_ARG_WITH([ctl-group],
+	AS_HELP_STRING([--with-ctl-group=group],
+		       [Group to own the ntpctl control socket, in addition to the privsep user]),
+	[AS_IF([test "x$withval" != xyes -a "x$withval" != xno],
+		[AC_DEFINE_UNQUOTED(NTPD_GROUP, "$withval", [Control socket group])])]
+)
+
 AC_CONFIG_FILES([
 	Makefile
 	include/Makefile
