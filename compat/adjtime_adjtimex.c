@@ -20,7 +20,7 @@
 
 int adjtime(const struct timeval *in, struct timeval *out)
 {
-	struct timex tx = { 0 };
+	struct timex tx = { .modes = ADJ_OFFSET_SS_READ };
 	if (in) {
 		if (in->tv_sec > 1000 || in->tv_usec > 1000000000) {
 			errno = EINVAL;
