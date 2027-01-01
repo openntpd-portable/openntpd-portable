@@ -31,7 +31,15 @@ USER_CFLAGS="$CFLAGS"
 AC_PROG_CC([cc gcc])
 AM_PROG_CC_C_O
 LT_INIT([pic-only])
+# release tarballs do not include the generated parser; AC_PROG_YACC falls back to
+# "yacc" without checking that it exists
 AC_PROG_YACC
+if test "x$ac_cv_prog_YACC" = x; then
+	AC_CHECK_PROG([FOUND_YACC], [yacc], [yes], [no])
+	if test "x$FOUND_YACC" = xno; then
+		AC_MSG_ERROR([bison, byacc or yacc is required to build ntpd])
+	fi
+fi
 
 DISABLE_COMPILER_WARNINGS
 
