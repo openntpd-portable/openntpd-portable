@@ -21,13 +21,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu-22.04", "ubuntu-24.04"]
+        os: ["ubuntu-22.04", "ubuntu-26.04"]
         compiler: ["gcc", "clang"]
         include:
           - os: "ubuntu-22.04"
             compiler: "gcc"
             libtls: true
-          - os: "ubuntu-24.04"
+          - os: "ubuntu-26.04"
             compiler: "gcc"
             libtls: true
     steps:
