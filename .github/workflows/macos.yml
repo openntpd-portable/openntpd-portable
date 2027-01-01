@@ -21,9 +21,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["macos-15", "macos-14"]
+        # oldest and newest available; xcode-27 runs macOS 27
+        os: ["macos-15", "xcode-27"]
         include:
-          - os: "macos-15"
+          - os: "xcode-27"
             libressl: true
     steps:
       - name: "Install required packages"

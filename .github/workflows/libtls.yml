@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LIBRESSL_VERSION: "4.3.1"
+  LIBRESSL_VERSION: "4.3.5"
 
 jobs:
   test:
@@ -29,7 +29,7 @@ jobs:
             compiler: "gcc"
           - os: "ubuntu-24.04"
             compiler: "clang"
-          - os: "macos-15"
+          - os: "xcode-27"
             compiler: "clang"
 
     steps:
@@ -71,6 +71,10 @@ jobs:
 
       - name: "make"
         run: make
+
+      # configure silently disables constraints if libtls doesn't link
+      - name: "check that ntpd uses libtls"
+        run: nm src/ntpd | grep tls_connect_servername
 
       - name: "make check"
         run: make check
