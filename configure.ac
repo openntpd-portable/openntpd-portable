@@ -42,7 +42,7 @@ CHECK_OS_OPTIONS
 CHECK_CRYPTO_COMPAT
 
 # check functions that are expected to be in libc
-AC_CHECK_FUNCS([asprintf closefrom daemon freezero memmem poll reallocarray recallocarray])
+AC_CHECK_FUNCS([accept4 asprintf closefrom daemon freezero memmem poll reallocarray recallocarray])
 AC_CHECK_FUNCS([getexecpath setproctitle setgroups])
 AC_CHECK_FUNCS([setregid setresgid setreuid setresuid])
 AC_CHECK_FUNCS([strlcat strlcpy strtonum sysconf])

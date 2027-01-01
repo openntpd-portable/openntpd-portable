@@ -23,6 +23,14 @@ int _socketpair(int domain, int type, int protocol, int socket_vector[2]);
 #endif
 #endif
 
+#if !defined(HAVE_ACCEPT4) || defined(NEED_SOCKET_FLAGS)
+#define NEED_ACCEPT4
+int _accept4(int s, struct sockaddr *addr, socklen_t *addrlen, int flags);
+#ifndef SOCKET_FLAGS_PRIV
+#define accept4(s, a, l, f) _accept4(s, a, l, f)
+#endif
+#endif
+
 /*
  * Prevent Solaris 10 system header leakage
  */
