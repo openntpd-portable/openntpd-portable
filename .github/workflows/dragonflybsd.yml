@@ -37,8 +37,6 @@ jobs:
         with:
           release: "${{ matrix.release }}"
           copyback: false
-          prepare: |
-            pkg install -y autoconf automake libtool
           run: |
             ./configure
             make -j2 check || (cat tests/test-suite.log && exit 1)

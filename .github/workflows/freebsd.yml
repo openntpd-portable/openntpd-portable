@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        release: ["14.4", "15.0"]
+        release: ["14.5", "15.2"]
     steps:
       - name: "Checkout repository"
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
@@ -33,12 +33,10 @@ jobs:
           ./autogen.sh
 
       - name: "Build on VM"
-        uses: vmactions/freebsd-vm@d1e65811565151536c0c894fff74f06351ed26e6 # v1.4.5
+        uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45 # v1.6.2
         with:
           release: "${{ matrix.release }}"
           copyback: false
-          prepare: |
-            pkg install -y autoconf automake libtool
           run: |
             ./configure
             make -j2 check || (cat tests/test-suite.log && exit 1)

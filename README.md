@@ -26,10 +26,10 @@ OpenNTPD portable is known to build and work on:
 
  - OpenBSD (current)
  - Linux (Debian 12+, Ubuntu 22.04+)
- - FreeBSD (14.4, 15.0)
- - NetBSD (9.4, 10.1)
+ - FreeBSD (14.5, 15.2)
+ - NetBSD (10.2, 11.1)
  - DragonFlyBSD (6.4.2)
- - macOS (14+)
+ - macOS (15+)
  - Solaris 11
 
 Reports (success or otherwise) are welcome. You may report bugs or submit pull
