@@ -19,6 +19,7 @@ SUBDIRS = include compat src tests
 ACLOCAL_AMFLAGS = -I m4
 
 EXTRA_DIST = README.md INSTALL VERSION ntpd.conf
+EXTRA_DIST += scripts/wrap-compiler-for-flag-check
 
 install-exec-hook:
 	@if [ ! -f "$(DESTDIR)$(sysconfdir)/ntpd.conf" ]; then \
