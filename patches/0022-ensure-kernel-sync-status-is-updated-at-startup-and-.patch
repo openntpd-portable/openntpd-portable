@@ -1,7 +1,7 @@
-From dd95896f01d75a2d1d70433e1d417805aeab11a9 Mon Sep 17 00:00:00 2001
+From 4a819c2d3b1f62818ce7cda979f638e1862a3160 Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Tue, 28 Apr 2026 21:44:56 -0500
-Subject: [PATCH 22/25] ensure kernel sync status is updated at startup and
+Subject: [PATCH 22/28] ensure kernel sync status is updated at startup and
  when clock goes unsynced
 
 Based on work by Chris Webb <chris@arachsys.com>
@@ -12,7 +12,7 @@ https://github.com/arachsys/openntpd/commit/d8f531380b15f8e8082684483446926dcef3
  2 files changed, 6 insertions(+)
 
 diff --git a/src/usr.sbin/ntpd/ntp.c b/src/usr.sbin/ntpd/ntp.c
-index 9e72f14d3..c2896fe83 100644
+index b03cb541b..492b577ea 100644
 --- a/src/usr.sbin/ntpd/ntp.c
 +++ b/src/usr.sbin/ntpd/ntp.c
 @@ -191,6 +191,7 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
@@ -40,10 +40,10 @@ index 9e72f14d3..c2896fe83 100644
  			break;
  		case IMSG_CONSTRAINT_RESULT:
 diff --git a/src/usr.sbin/ntpd/ntpd.c b/src/usr.sbin/ntpd/ntpd.c
-index 2637bece3..76a47e395 100644
+index dee01014e..9ffa0b49a 100644
 --- a/src/usr.sbin/ntpd/ntpd.c
 +++ b/src/usr.sbin/ntpd/ntpd.c
-@@ -491,6 +491,9 @@ dispatch_imsg(struct ntpd_conf *lconf, char *execpath, int argc, char **argv)
+@@ -492,6 +492,9 @@ dispatch_imsg(struct ntpd_conf *lconf, char *execpath, int argc, char **argv)
  			lconf->settime = 0;
  			timeout = INFTIM;
  			break;
@@ -54,5 +54,5 @@ index 2637bece3..76a47e395 100644
  			priv_constraint_msg(imsg.hdr.peerid,
  			    imsg.data, imsg.hdr.len - IMSG_HEADER_SIZE,
 -- 
-2.55.0
+2.98.0
 

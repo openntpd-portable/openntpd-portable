@@ -1,0 +1,91 @@
+From 845d54e07c3ab184aba2cb2f86203a48e4a60f2f Mon Sep 17 00:00:00 2001
+From: Brent Cook <busterb@gmail.com>
+Date: Fri, 1 Jan 2027 08:38:59 -0600
+Subject: [PATCH 26/28] don't wait for peers that return an unusable reply
+
+priv_adjtime() waits until all valid peers have a new offset. A peer that
+says it isn't synced or fails another way, isn't queried again for 50
+minutes but stays valid. The broken peer stops all clock corrections
+in the mean time, while we still claimed to be synced.
+
+Treat these like errors from recvmsg(), which make the peer invalid.
+---
+ src/usr.sbin/ntpd/client.c | 15 ++++++++-------
+ src/usr.sbin/ntpd/ntp.c    |  2 +-
+ 2 files changed, 9 insertions(+), 8 deletions(-)
+
+diff --git a/src/usr.sbin/ntpd/client.c b/src/usr.sbin/ntpd/client.c
+index ab82ae205..d54938c92 100644
+--- a/src/usr.sbin/ntpd/client.c
++++ b/src/usr.sbin/ntpd/client.c
+@@ -269,8 +269,9 @@ handle_auto(uint8_t trusted, double offset)
+ 
+ 
+ /*
+- * -1: Not processed, not an NTP message (e.g. icmp induced  ECONNREFUSED)
+- *  0: Not prrocessed due to validation issues
++ * -1: No usable reply (e.g. icmp induced ECONNREFUSED, or the peer isn't
++ *     synced), the peer isn't asked again for a long time
++ *  0: Not processed due to validation issues, still waiting for the reply
+  *  1: NTP message validated and processed
+  */
+ int
+@@ -313,13 +314,13 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
+ 	if (somsg.msg_flags & MSG_TRUNC) {
+ 		client_log_error(p, "recvmsg packet", EMSGSIZE);
+ 		set_next(p, error_interval());
+-		return (0);
++		return (-1);
+ 	}
+ 
+ 	if (somsg.msg_flags & MSG_CTRUNC) {
+ 		client_log_error(p, "recvmsg control data", E2BIG);
+ 		set_next(p, error_interval());
+-		return (0);
++		return (-1);
+ 	}
+ 
+ #ifdef SO_TIMESTAMP
+@@ -362,7 +363,7 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
+ 		set_next(p, interval);
+ 		log_info("reply from %s: not synced (%s), next query %llds",
+ 		    log_ntp_addr(p->addr), s, (long long)interval);
+-		return (0);
++		return (-1);
+ 	}
+ 
+ 	/*
+@@ -390,7 +391,7 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
+ 		log_info("reply from %s: constraint check failed",
+ 		    log_ntp_addr(p->addr));
+ 		set_next(p, error_interval());
+-		return (0);
++		return (-1);
+ 	}
+ 
+ 	p->reply[p->shift].offset = ((T2 - T1) + (T3 - T4)) / 2 - getoffset();
+@@ -403,7 +404,7 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
+ 		    "next query %llds",
+ 		    log_ntp_addr(p->addr),
+ 		    p->reply[p->shift].delay, (long long)interval);
+-		return (0);
++		return (-1);
+ 	}
+ 	p->reply[p->shift].error = (T2 - T1) - (T3 - T4);
+ 	p->reply[p->shift].rcvd = getmonotime();
+diff --git a/src/usr.sbin/ntpd/ntp.c b/src/usr.sbin/ntpd/ntp.c
+index fd4cd42be..66352deff 100644
+--- a/src/usr.sbin/ntpd/ntp.c
++++ b/src/usr.sbin/ntpd/ntp.c
+@@ -422,7 +422,7 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
+ 				switch (client_dispatch(pp, conf->settime,
+ 				    conf->automatic)) {
+ 				case -1:
+-					log_debug("no reply from %s "
++					log_debug("no usable reply from %s "
+ 					    "received", log_ntp_addr(pp->addr));
+ 					if (pp->trustlevel >=
+ 					    TRUSTLEVEL_BADPEER &&
+-- 
+2.98.0
+

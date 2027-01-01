@@ -1,7 +1,7 @@
-From 68a3ed56f5f40bb00010a3e4d886c15eba1ecbdc Mon Sep 17 00:00:00 2001
+From 3e2d2f42e1e8fc88a9756a5804470c960c4e63bb Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Sun, 26 Apr 2026 04:06:18 -0500
-Subject: [PATCH 19/25] update file paths with template placeholders
+Subject: [PATCH 19/28] update file paths with template placeholders
 
 ---
  src/usr.sbin/ntpd/ntpctl.8    |  4 ++--
@@ -79,5 +79,5 @@ index 9f5664cff..63ea15a68 100644
  .Sh SEE ALSO
  .Xr ntpctl 8 ,
 -- 
-2.55.0
+2.98.0
 

@@ -1,7 +1,7 @@
-From 49475f36957b7add42fd360c55ef7b3f48de5cce Mon Sep 17 00:00:00 2001
+From de32eb900233225c035822d20f0356093bea777b Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Tue, 30 Dec 2014 09:05:46 -0600
-Subject: [PATCH 04/25] check if rdomain support is available.
+Subject: [PATCH 04/28] check if rdomain support is available.
 
 Handle FreeBSD's calling rdomain 'FIB'.
  - from naddy@openbsd.org
@@ -94,5 +94,5 @@ index 123b6939a..8c18eb761 100644
  		if (bind(la->fd, (struct sockaddr *)&la->sa,
  		    SA_LEN((struct sockaddr *)&la->sa)) == -1) {
 -- 
-2.55.0
+2.98.0
 

@@ -1,45 +1,184 @@
-From 0701230fddb36dc1680a1bde8f7c6cde1fb21878 Mon Sep 17 00:00:00 2001
+From 76ae9d93f68618f37e393d595736d2e0bf37cc98 Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Tue, 28 Apr 2026 21:45:10 -0500
-Subject: [PATCH 23/25] correct and invalidate peer/sensor offsets when
+Subject: [PATCH 23/28] correct and invalidate peer/sensor offsets when
  stepping the clock
+
+The offsets from before the step would otherwise be used for another
+correction of the same size.
+
+Only the parent knows if the clock was changed: it ignores the request after
+the 15 second timeout, and settimeofday() can fail.  So have it report the
+step, and correct the offsets then.  Correcting them when asking for the
+step made ntpd believe in a clock that was never set.
+
+A query in flight has its timestamps on both sides of the step, drop it.
 
 Based on work by Chris Webb <chris@arachsys.com>
 https://github.com/arachsys/openntpd/commit/616970fe88fe2280046288721d328e46311e68f8
 ---
- src/usr.sbin/ntpd/ntp.c | 18 +++++++++++++++++-
- 1 file changed, 17 insertions(+), 1 deletion(-)
+ src/usr.sbin/ntpd/client.c | 24 ++++++++++++++++++++++++
+ src/usr.sbin/ntpd/ntp.c    | 16 +++++++++++++++-
+ src/usr.sbin/ntpd/ntpd.c   | 18 +++++++++++-------
+ src/usr.sbin/ntpd/ntpd.h   |  1 +
+ 4 files changed, 51 insertions(+), 8 deletions(-)
 
+diff --git a/src/usr.sbin/ntpd/client.c b/src/usr.sbin/ntpd/client.c
+index 329123842..a4ae21ccc 100644
+--- a/src/usr.sbin/ntpd/client.c
++++ b/src/usr.sbin/ntpd/client.c
+@@ -298,6 +298,10 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
+ 	double			 T1, T2, T3, T4, offset, delay;
+ 	time_t			 interval;
+ 
++	/* client_settime_done() dropped the query after poll() returned */
++	if (p->query.fd == -1)
++		return (0);
++
+ 	memset(&somsg, 0, sizeof(somsg));
+ 	iov[0].iov_base = buf;
+ 	iov[0].iov_len = sizeof(buf);
+@@ -485,6 +489,26 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
+ 	return (1);
+ }
+ 
++/*
++ * The clock was stepped: correct the offsets we already have.  A query in
++ * flight has its timestamps on both sides of the step, so drop it.
++ */
++void
++client_settime_done(struct ntp_peer *p, double offset)
++{
++	int	i;
++
++	for (i = 0; i < OFFSET_ARRAY_SIZE; i++)
++		p->reply[i].offset -= offset;
++	p->update.good = 0;
++
++	if (p->state == STATE_QUERY_SENT && p->query.fd != -1) {
++		close(p->query.fd);
++		p->query.fd = -1;
++		set_next(p, 0);
++	}
++}
++
+ int
+ client_update(struct ntp_peer *p)
+ {
 diff --git a/src/usr.sbin/ntpd/ntp.c b/src/usr.sbin/ntpd/ntp.c
-index c2896fe83..329c0ad12 100644
+index 492b577ea..fd4cd42be 100644
 --- a/src/usr.sbin/ntpd/ntp.c
 +++ b/src/usr.sbin/ntpd/ntp.c
-@@ -859,8 +859,24 @@ offset_compare(const void *aa, const void *bb)
- void
- priv_settime(double offset, char *msg)
+@@ -484,7 +484,10 @@ int
+ ntp_dispatch_imsg(void)
  {
--	if (offset == 0)
+ 	struct imsg		 imsg;
+-	int			 n, synced;
 +	struct ntp_peer		*p;
 +	struct ntp_sensor	*s;
-+	int			 i;
-+
-+	if (offset == 0) {
- 		log_info("cancel settime because %s", msg);
-+	} else {
-+		TAILQ_FOREACH(p, &conf->ntp_peers, entry) {
-+			for (i = 0; i < OFFSET_ARRAY_SIZE; i++)
-+				p->reply[i].offset -= offset;
-+			p->update.good = 0;
-+		}
-+		TAILQ_FOREACH(s, &conf->ntp_sensors, entry) {
-+			for (i = 0; i < SENSOR_OFFSETS; i++)
-+				s->offsets[i].offset -= offset;
-+			s->update.offset -= offset;
-+		}
-+	}
- 	imsg_compose(ibuf_main, IMSG_SETTIME, 0, 0, -1,
- 	    &offset, sizeof(offset));
- 	conf->settime = 0;
++	double			 offset;
++	int			 i, n, synced;
+ 
+ 	if (imsgbuf_read(ibuf_main) != 1)
+ 		return (-1);
+@@ -511,6 +514,17 @@ ntp_dispatch_imsg(void)
+ 				imsg_compose(ibuf_main, IMSG_UNSYNCED, 0, 0, -1, NULL, 0);
+ 			}
+ 			break;
++		case IMSG_SETTIME:
++			if (imsg_get_data(&imsg, &offset, sizeof(offset)) == -1)
++				fatal("IMSG_SETTIME");
++			TAILQ_FOREACH(p, &conf->ntp_peers, entry)
++				client_settime_done(p, offset);
++			TAILQ_FOREACH(s, &conf->ntp_sensors, entry) {
++				for (i = 0; i < SENSOR_OFFSETS; i++)
++					s->offsets[i].offset -= offset;
++				s->update.offset -= offset;
++			}
++			break;
+ 		case IMSG_CONSTRAINT_RESULT:
+ 			constraint_msg_result(imsg.hdr.peerid,
+ 			    imsg.data, imsg.hdr.len - IMSG_HEADER_SIZE);
+diff --git a/src/usr.sbin/ntpd/ntpd.c b/src/usr.sbin/ntpd/ntpd.c
+index 9ffa0b49a..548505622 100644
+--- a/src/usr.sbin/ntpd/ntpd.c
++++ b/src/usr.sbin/ntpd/ntpd.c
+@@ -53,7 +53,7 @@ int		dispatch_imsg(struct ntpd_conf *, char *, int, char **);
+ void		reset_adjtime(void);
+ int		ntpd_adjtime(double);
+ void		ntpd_adjfreq(double, int);
+-void		ntpd_settime(double);
++int		ntpd_settime(double);
+ void		readfreq(void);
+ int		writefreq(double);
+ void		ctl_main(int, char*[]);
+@@ -482,7 +482,10 @@ dispatch_imsg(struct ntpd_conf *lconf, char *execpath, int argc, char **argv)
+ 			log_init(lconf->debug ? LOG_TO_STDERR : LOG_TO_SYSLOG,
+ 			    lconf->verbose, LOG_DAEMON);
+ 			memcpy(&d, imsg.data, sizeof(d));
+-			ntpd_settime(d);
++			/* the engine has to know if the clock was changed */
++			if (ntpd_settime(d) == 0)
++				imsg_compose(ibuf, IMSG_SETTIME, 0, 0, -1,
++				    &d, sizeof(d));
+ 			/* daemonize now */
+ 			if (!lconf->debug) {
+ 				if (daemon(1, 0))
+@@ -580,7 +583,7 @@ ntpd_adjfreq(double relfreq, int wrlog)
+ 		log_warn("adjfreq failed");
+ }
+ 
+-void
++int
+ ntpd_settime(double d)
+ {
+ 	struct timeval	tv, curtime;
+@@ -588,15 +591,15 @@ ntpd_settime(double d)
+ 	time_t		tval;
+ 
+ 	if (d == 0)
+-		return;
++		return (-1);
+ 
+ 	if (gettimeofday(&curtime, NULL) == -1) {
+ 		log_warn("gettimeofday");
+-		return;
++		return (-1);
+ 	}
+ 	if (d_to_tv(d, &tv) == -1) {
+ 		log_warn("ntpd_settime: invalid value");
+-		return;
++		return (-1);
+ 	}
+ 	curtime.tv_usec += tv.tv_usec + 1000000;
+ 	curtime.tv_sec += tv.tv_sec - 1 + (curtime.tv_usec / 1000000);
+@@ -604,12 +607,13 @@ ntpd_settime(double d)
+ 
+ 	if (settimeofday(&curtime, NULL) == -1) {
+ 		log_warn("settimeofday");
+-		return;
++		return (-1);
+ 	}
+ 	tval = curtime.tv_sec;
+ 	strftime(buf, sizeof(buf), "%a %b %e %H:%M:%S %Z %Y",
+ 	    localtime(&tval));
+ 	log_info("set local clock to %s (offset %fs)", buf, d);
++	return (0);
+ }
+ 
+ static FILE *freqfp;
+diff --git a/src/usr.sbin/ntpd/ntpd.h b/src/usr.sbin/ntpd/ntpd.h
+index 5455daa95..eadf7023d 100644
+--- a/src/usr.sbin/ntpd/ntpd.h
++++ b/src/usr.sbin/ntpd/ntpd.h
+@@ -380,6 +380,7 @@ int	client_addr_init(struct ntp_peer *);
+ int	client_nextaddr(struct ntp_peer *);
+ int	client_query(struct ntp_peer *);
+ int	client_dispatch(struct ntp_peer *, u_int8_t, u_int8_t);
++void	client_settime_done(struct ntp_peer *, double);
+ void	client_log_error(struct ntp_peer *, const char *, int);
+ void	set_next(struct ntp_peer *, time_t);
+ 
 -- 
-2.55.0
+2.98.0
 

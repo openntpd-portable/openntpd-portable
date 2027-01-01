@@ -1,7 +1,7 @@
-From d3ec25d337761f9369268c5aa3d264ce2a42352d Mon Sep 17 00:00:00 2001
+From e1042508d2ffe26f55be742e375109db2e4c4c32 Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Fri, 27 Mar 2015 23:14:15 -0500
-Subject: [PATCH 09/25] Notify the user when constraint support is disabled.
+Subject: [PATCH 09/28] Notify the user when constraint support is disabled.
 
 Update the manpage and warn if constraints are
 configured but ntpd is built without libtls present.
@@ -27,7 +27,7 @@ index e243818c2..856c3147c 100644
  }
  
 diff --git a/src/usr.sbin/ntpd/constraint.c b/src/usr.sbin/ntpd/constraint.c
-index d3cd5084f..a33dd1ee3 100644
+index a610743ec..7eed76a75 100644
 --- a/src/usr.sbin/ntpd/constraint.c
 +++ b/src/usr.sbin/ntpd/constraint.c
 @@ -374,10 +374,12 @@ priv_constraint_child(const char *pw_dir, uid_t pw_uid, gid_t pw_gid)
@@ -66,5 +66,5 @@ index 0eb75eb72..9f5664cff 100644
  .It Ic constraint from Ar url [ip...]
  Specify the URL, IP address or the hostname of an HTTPS server to
 -- 
-2.55.0
+2.98.0
 

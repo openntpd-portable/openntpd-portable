@@ -1,14 +1,14 @@
-From c7e0ba7f3d414a061eae743cdce6c4f46ec6b58c Mon Sep 17 00:00:00 2001
+From 44a73ec0be3d72ef10a5218fdf809090b228d05a Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Mon, 16 Nov 2020 02:20:10 -0600
-Subject: [PATCH 16/25] cast mode to unsigned int for Solaris
+Subject: [PATCH 16/28] cast mode to unsigned int for Solaris
 
 ---
  src/usr.sbin/ntpd/ntp.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/usr.sbin/ntpd/ntp.c b/src/usr.sbin/ntpd/ntp.c
-index c746265be..b2c70cf6f 100644
+index 586aa59df..7426b6a16 100644
 --- a/src/usr.sbin/ntpd/ntp.c
 +++ b/src/usr.sbin/ntpd/ntp.c
 @@ -126,7 +126,7 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
@@ -21,5 +21,5 @@ index c746265be..b2c70cf6f 100644
  	if (chroot(pw->pw_dir) == -1)
  		fatal("chroot");
 -- 
-2.55.0
+2.98.0
 

@@ -1,14 +1,14 @@
-From 35da39895ee1d17274a1884041b9407eff9df9be Mon Sep 17 00:00:00 2001
+From b789ad752d04fcc67098493d1ab82f731fd668ab Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Mon, 8 Jun 2020 06:53:53 -0500
-Subject: [PATCH 15/25] handle KERN_SECURELVL when available
+Subject: [PATCH 15/28] handle KERN_SECURELVL when available
 
 ---
  src/usr.sbin/ntpd/ntpd.c | 8 ++++++--
  1 file changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/src/usr.sbin/ntpd/ntpd.c b/src/usr.sbin/ntpd/ntpd.c
-index 664606646..2637bece3 100644
+index 2f0a284dc..dee01014e 100644
 --- a/src/usr.sbin/ntpd/ntpd.c
 +++ b/src/usr.sbin/ntpd/ntpd.c
 @@ -21,7 +21,9 @@
@@ -21,7 +21,7 @@ index 664606646..2637bece3 100644
  #include <sys/wait.h>
  #include <sys/un.h>
  #include <netinet/in.h>
-@@ -120,12 +122,14 @@ usage(void)
+@@ -121,12 +123,14 @@ usage(void)
  int
  auto_preconditions(const struct ntpd_conf *cnf)
  {
@@ -39,5 +39,5 @@ index 664606646..2637bece3 100644
  	return !cnf->settime && (constraints || cnf->trusted_peers ||
  	    conf->trusted_sensors) && securelevel == 0;
 -- 
-2.55.0
+2.98.0
 

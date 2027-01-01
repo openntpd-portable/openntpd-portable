@@ -1,7 +1,7 @@
-From 173e48dca1d703bdd7a8becfc17c31182b881227 Mon Sep 17 00:00:00 2001
+From 053eb33cf1f11bf8cf9738cbda2d902d8d3e4dfd Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Mon, 8 Jun 2020 06:53:10 -0500
-Subject: [PATCH 14/25] Don't retry DNS if Checking Disable flag is not
+Subject: [PATCH 14/28] Don't retry DNS if Checking Disable flag is not
  available.
 
 ---
@@ -60,5 +60,5 @@ index e99f6cae4..1ce27b015 100644
  }
  
 -- 
-2.55.0
+2.98.0
 

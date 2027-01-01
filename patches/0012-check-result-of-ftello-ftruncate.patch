@@ -1,17 +1,17 @@
-From 6a99e9b06429e12276839761c3d6f5efe7d1bd39 Mon Sep 17 00:00:00 2001
+From c49b36a3c38146420edbcda0724c196ad29b7896 Mon Sep 17 00:00:00 2001
 From: Brent Cook <bcook@openbsd.org>
 Date: Mon, 21 Dec 2015 05:53:20 -0600
-Subject: [PATCH 12/25] check result of ftello/ftruncate
+Subject: [PATCH 12/28] check result of ftello/ftruncate
 
 ---
  src/usr.sbin/ntpd/ntpd.c | 7 +++++--
  1 file changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/src/usr.sbin/ntpd/ntpd.c b/src/usr.sbin/ntpd/ntpd.c
-index ba647aa58..664606646 100644
+index c018525f9..2f0a284dc 100644
 --- a/src/usr.sbin/ntpd/ntpd.c
 +++ b/src/usr.sbin/ntpd/ntpd.c
-@@ -642,6 +642,7 @@ writefreq(double d)
+@@ -643,6 +643,7 @@ writefreq(double d)
  {
  	int r;
  	static int warnonce = 1;
@@ -19,7 +19,7 @@ index ba647aa58..664606646 100644
  
  	if (freqfp == NULL)
  		return 0;
-@@ -655,8 +656,10 @@ writefreq(double d)
+@@ -656,8 +657,10 @@ writefreq(double d)
  		clearerr(freqfp);
  		return 0;
  	}
@@ -33,5 +33,5 @@ index ba647aa58..664606646 100644
  }
  
 -- 
-2.55.0
+2.98.0
 

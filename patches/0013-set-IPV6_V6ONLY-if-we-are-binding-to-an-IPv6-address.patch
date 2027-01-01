@@ -1,7 +1,7 @@
-From 0288548e328aa1d6c62e4b91ff30b8ea738618af Mon Sep 17 00:00:00 2001
+From 1c4af01b40a3ab43697f62a17bac16819ff347b3 Mon Sep 17 00:00:00 2001
 From: Brent Cook <bcook@openbsd.org>
 Date: Sat, 13 Aug 2016 14:22:02 -0500
-Subject: [PATCH 13/25] set IPV6_V6ONLY if we are binding to an IPv6 address
+Subject: [PATCH 13/28] set IPV6_V6ONLY if we are binding to an IPv6 address
 
 ---
  src/usr.sbin/ntpd/server.c | 9 +++++++++
@@ -35,5 +35,5 @@ index 8c18eb761..9eab1a74b 100644
  		if (la->rtable != -1 &&
  		    setsockopt(la->fd, SOL_SOCKET, SO_RTABLE, &la->rtable,
 -- 
-2.55.0
+2.98.0
 
