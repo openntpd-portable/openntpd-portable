@@ -1,0 +1,56 @@
+From ca9c30652bb86aa41c2ad3619c24d9889ea06a98 Mon Sep 17 00:00:00 2001
+From: Brent Cook <busterb@gmail.com>
+Date: Fri, 1 Jan 2027 08:39:00 -0600
+Subject: [PATCH 27/29] use the drift file even if it can't be written
+
+With a read-only /var, the saved frequency was ignored and the clock
+frequency reset to 0.
+---
+ src/usr.sbin/ntpd/ntpd.c | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/src/usr.sbin/ntpd/ntpd.c b/src/usr.sbin/ntpd/ntpd.c
+index 548505622..013287d98 100644
+--- a/src/usr.sbin/ntpd/ntpd.c
++++ b/src/usr.sbin/ntpd/ntpd.c
+@@ -622,10 +622,15 @@ void
+ readfreq(void)
+ {
+ 	int64_t current;
+-	int fd;
++	int fd, rdonly = 0;
+ 	double d;
+ 
+ 	fd = open(DRIFTFILE, O_RDWR);
++	if (fd == -1 && errno != ENOENT) {
++		log_warn("can't write %s", DRIFTFILE);
++		rdonly = 1;
++		fd = open(DRIFTFILE, O_RDONLY);
++	}
+ 	if (fd == -1) {
+ 		log_warnx("creating new %s", DRIFTFILE);
+ 		current = 0;
+@@ -635,7 +640,7 @@ readfreq(void)
+ 		return;
+ 	}
+ 
+-	freqfp = fdopen(fd, "r+");
++	freqfp = fdopen(fd, rdonly ? "r" : "r+");
+ 
+ 	/* if we're adjusting frequency already, don't override */
+ 	if (adjfreq(NULL, &current) == -1)
+@@ -647,6 +652,11 @@ readfreq(void)
+ 		} else
+ 			log_warnx("%s is empty", DRIFTFILE);
+ 	}
++
++	if (rdonly && freqfp) {
++		fclose(freqfp);
++		freqfp = NULL;
++	}
+ }
+ 
+ int
+-- 
+2.98.0
+

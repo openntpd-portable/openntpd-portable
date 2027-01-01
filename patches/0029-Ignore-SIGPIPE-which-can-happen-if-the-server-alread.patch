@@ -1,0 +1,33 @@
+From 4d9a6dd18df03d61460aa6aa840da4e9e351b240 Mon Sep 17 00:00:00 2001
+From: otto <>
+Date: Wed, 30 Dec 2026 12:45:48 +0000
+Subject: [PATCH 29/29] Ignore SIGPIPE, which can happen if the server already
+ closed the connection before we initiate tls shutdown. ok deraadt@ tb@
+
+(cherry picked from commit 1340da9c590f78a75a0b5c9e1aa3296e920d3ef8)
+---
+ src/usr.sbin/ntpd/constraint.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/usr.sbin/ntpd/constraint.c b/src/usr.sbin/ntpd/constraint.c
+index 9a1681ca9..863153500 100644
+--- a/src/usr.sbin/ntpd/constraint.c
++++ b/src/usr.sbin/ntpd/constraint.c
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: constraint.c,v 1.65 2026/09/10 15:06:22 deraadt Exp $	*/
++/*	$OpenBSD: constraint.c,v 1.66 2026/12/30 12:45:48 otto Exp $	*/
+ 
+ /*
+  * Copyright (c) 2015 Reyk Floeter <reyk@openbsd.org>
+@@ -450,6 +450,8 @@ priv_constraint_child(const char *pw_dir, uid_t pw_uid, gid_t pw_gid)
+ 			fatalx("invalid IMSG_CONSTRAINT_QUERY path");
+ 	}
+ 
++	signal(SIGPIPE, SIG_IGN);
++
+ 	/* Run! */
+ 	if ((ctx = httpsdate_query(addr,
+ 	    CONSTRAINT_PORT, cstr.addr_head.name, cstr.addr_head.path,
+-- 
+2.98.0
+

@@ -1,0 +1,33 @@
+From 8e8b3d8923a8cf98c2984a870149441de7428270 Mon Sep 17 00:00:00 2001
+From: Brent Cook <busterb@gmail.com>
+Date: Fri, 18 Sep 2026 17:38:33 -0500
+Subject: [PATCH 28/29] fix uint64_t to double conversion causing +/-1s offset
+ jumps
+
+gettime_from_timeval() cast tv_sec to uint64_t before adding it to a
+double. On on older 32-bit-only systems, this produced off-by-one-second
+results for odd tv_sec values, causing ntpd to chase phantom offsets and
+never converge. Casting to int64_t instead avoids the issue and is
+equivalent for any tv_sec value we'll see for a very long time.
+
+Reported-by: auv-ee
+---
+ src/usr.sbin/ntpd/util.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/usr.sbin/ntpd/util.c b/src/usr.sbin/ntpd/util.c
+index 191eaf80a..87294bda8 100644
+--- a/src/usr.sbin/ntpd/util.c
++++ b/src/usr.sbin/ntpd/util.c
+@@ -59,7 +59,7 @@ gettime_from_timeval(struct timeval *tv)
+ 	/*
+ 	 * Account for overflow on OSes that have a 32-bit time_t.
+ 	 */
+-	return ((uint64_t)tv->tv_sec + JAN_1970 + 1.0e-6 * tv->tv_usec);
++	return ((int64_t)tv->tv_sec + JAN_1970 + 1.0e-6 * tv->tv_usec);
+ }
+ 
+ time_t
+-- 
+2.98.0
+

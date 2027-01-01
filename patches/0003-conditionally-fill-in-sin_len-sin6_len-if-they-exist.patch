@@ -1,7 +1,7 @@
-From cdcda7a6f668dae0a527b2e6e7d4c9b2f436474b Mon Sep 17 00:00:00 2001
+From de45cd46f4d55e9a857ddb72ba85bc75bc5aec23 Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Tue, 30 Dec 2014 09:02:50 -0600
-Subject: [PATCH 03/25] conditionally fill in sin_len/sin6_len if they exist
+Subject: [PATCH 03/29] conditionally fill in sin_len/sin6_len if they exist
 
 ---
  src/usr.sbin/ntpd/parse.y | 8 +++++---
@@ -33,5 +33,5 @@ index 3aa8d95a9..9130d938f 100644
  				yyerror("invalid IPv4 or IPv6 address: %s\n",
  				    $3);
 -- 
-2.55.0
+2.98.0
 

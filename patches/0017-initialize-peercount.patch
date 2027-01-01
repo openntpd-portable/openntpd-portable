@@ -1,7 +1,7 @@
-From c0f5691c9da22e784f587083654189a7ca3a950c Mon Sep 17 00:00:00 2001
+From bf83b5380e7de24f9ddfeba6c8ec6fbce813413b Mon Sep 17 00:00:00 2001
 From: Brent Cook <busterb@gmail.com>
 Date: Mon, 16 Nov 2020 02:20:40 -0600
-Subject: [PATCH 17/25] initialize peercount
+Subject: [PATCH 17/29] initialize peercount
 
 gcc on several platforms complains about this. It might not be a problem
 but it's not clear from the state machine.
@@ -10,7 +10,7 @@ but it's not clear from the state machine.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/usr.sbin/ntpd/ntp.c b/src/usr.sbin/ntpd/ntp.c
-index b2c70cf6f..9e72f14d3 100644
+index 7426b6a16..b03cb541b 100644
 --- a/src/usr.sbin/ntpd/ntp.c
 +++ b/src/usr.sbin/ntpd/ntp.c
 @@ -555,7 +555,7 @@ ntp_dispatch_imsg_dns(void)
@@ -23,5 +23,5 @@ index b2c70cf6f..9e72f14d3 100644
  
  	if (imsgbuf_read(ibuf_dns) != 1)
 -- 
-2.55.0
+2.98.0
 
