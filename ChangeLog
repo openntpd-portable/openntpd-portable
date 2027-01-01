@@ -12,6 +12,65 @@ history is also available from Git.
 
 OpenNTPD Portable Release Notes:
 
+8.0p1 - New release based on OpenBSD 8.0
+
+	Upstream changes from OpenBSD:
+
+	* Ignore SIGPIPE when closing the connection for an HTTPS constraint
+	  check. Servers that close the connection first could make a successful
+	  constraint count as failed.
+
+	* ntpd now re-executes its own binary by its full path, instead of
+	  looking up argv[0] in PATH.
+
+	* Improved the numerical stability of the clock frequency estimate.
+
+	* Drop malformed NTP replies instead of processing them.
+
+	* Improved error checking of dates in HTTPS constraint replies.
+
+	Portable-specific changes:
+
+	* A peer that returned an unusable reply, such as one that is not
+	  synced, could stop all clock corrections for up to 50 minutes while
+	  ntpd still reported the clock as synced. Such peers are now ignored
+	  until they reply properly.
+
+	* When setting the initial time, only adjust the saved offsets if the
+	  clock was really changed. Previously, ntpd could report a synced
+	  clock that was never set. Also drop queries that were in flight.
+
+	* Fixed clock corrections of more than 1000 seconds on Linux. They
+	  failed, but ntpd still reported the clock as synced.
+
+	* Fixed reading the remaining clock correction on Linux, which was
+	  always returned as zero.
+	  Also reported and fixed by Piotr Kubaj (#94)
+
+	* Fixed offsets jumping by 1 second on some older 32-bit systems.
+	  Reported by auv-ee
+
+	* Use the saved clock frequency even if the drift file is read-only.
+
+	* Added the --with-ctl-group configure option, which allows members of
+	  a group to use ntpctl without being root.
+
+	* Fixed detection of a static libtls, which prevented HTTPS constraints
+	  from working.
+	  Patch from Yegor Yefremov (#93)
+
+	* Added NetBSD and DragonFlyBSD to tested platforms.
+
+	* Added getexecpath() implementation for systems without one. On
+	  Linux, ntpd now needs /proc to be mounted when it starts.
+
+	* Release tarballs no longer include the generated config file parser, so
+	  building now requires yacc or bison.
+
+	* Release tarballs now include a script that configure needs to enable
+	  compiler hardening. Without it, ntpd was built without stack
+	  protection, _FORTIFY_SOURCE and immediate binding.
+
 7.9p1 - New release based on OpenBSD 7.9
 
 	Upstream changes from OpenBSD:
